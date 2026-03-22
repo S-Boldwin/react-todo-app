@@ -1,70 +1,133 @@
-# Getting Started with Create React App
+# Why I Built Yet Another To-Do App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+*Spoiler: It's not just another to-do app.*
 
-## Available Scripts
+When I started learning React two weeks ago, I knew I'd eventually build a todo app. Every developer does. But here's the thing—I didn't want to just follow a tutorial. I wanted to understand **why** React works the way it does.
 
-In the project directory, you can run:
+So I built this from scratch. Made mistakes. Fixed bugs. Broke things. Fixed them again. And somewhere along the way, I stopped thinking about todos and started thinking about **state management, side effects, and component lifecycle**.
 
-### `npm start`
+That's what this project really is. A learning artifact.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+![React](https://img.shields.io/badge/React-18.3.1-blue) ![Status](https://img.shields.io/badge/built-from_scratch-success)
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## [→ Try it live](https://s-boldwin.github.io/react-todo-app/)
 
-### `npm test`
+---
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## What it actually does
 
-### `npm run build`
+- Add tasks (obviously)
+- Mark them complete with satisfying checkboxes
+- Filter between All/Active/Completed views
+- Persist everything in localStorage (refresh-proof!)
+- Press Enter to add tasks (because clicking is overrated)
+- Actually looks decent (took way longer than the logic)
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+---
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## The interesting parts
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### 1. State that doesn't disappear
+```javascript
+useEffect(() => {
+  localStorage.setItem('todos', JSON.stringify(todos));
+}, [todos]);
+```
 
-### `npm run eject`
+Every time todos change, they're saved. Close the tab, clear your mind, come back tomorrow—your tasks are still there. Simple concept, powerful result.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### 2. Filtering without mutating state
+```javascript
+const getFilteredTodos = () => {
+  if (filter === 'active') return todos.filter(todo => !todo.completed);
+  if (filter === 'completed') return todos.filter(todo => todo.completed);
+  return todos;
+};
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The original array never changes. We just show different views of the same data. This clicked for me when I realized React isn't about changing things—it's about describing what things should look like.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### 3. The toggle that taught me immutability
+```javascript
+setTodos(todos.map(todo => 
+  todo.id === id 
+    ? { ...todo, completed: !todo.completed }
+    : todo
+));
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+Spent 20 minutes debugging why my checkboxes weren't working. Turns out I was spreading `todos` (the array) instead of `todo` (the object). One letter. Total difference.
 
-## Learn More
+That's when immutability really made sense to me.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+---
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## What I actually learned
 
-### Code Splitting
+**Before this project:**
+- Read about useState → "cool, variables that trigger re-renders"
+- Read about useEffect → "okay, side effects, got it"
+- Read about React → "framework for building UIs"
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+**After this project:**
+- useState: How to think in state, not DOM manipulation
+- useEffect: When things should happen, not just what should happen
+- React: A mental model for building interfaces
 
-### Analyzing the Bundle Size
+The syntax was easy. The thinking was hard.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+---
 
-### Making a Progressive Web App
+## The bugs that made me better
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+**Bug #1:** Typed `{...todos}` instead of `{...todo}` in my toggle function.  
+**Lesson:** Pay attention to singular vs plural. Also, spread operators are powerful but unforgiving.
 
-### Advanced Configuration
+**Bug #2:** Filter buttons weren't highlighting.  
+**Lesson:** Template literals with conditional classes: `` `base-class ${condition ? 'active' : ''}` ``
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+**Bug #3:** Couldn't figure out why localStorage wasn't working.  
+**Lesson:** useEffect runs after render, not during. Timing matters.
 
-### Deployment
+---
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## Tech stack
 
-### `npm run build` fails to minify
+- React 18 (Hooks, no classes)
+- localStorage API
+- CSS3 (custom properties, animations)
+- GitHub Pages
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+No libraries. No frameworks on top of frameworks. Just React and vanilla web APIs.
+
+---
+
+## Run it yourself
+```bash
+git clone https://github.com/S-Boldwin/react-todo-app.git
+cd react-todo-app
+npm install
+npm start
+```
+
+Opens at `localhost:3000`. Add some tasks. Break things. Fix them. That's how you learn.
+
+---
+
+## Why you might care
+
+If you're learning React, this is a **real** project by someone who just learned it. Not a tutorial. Not a senior developer's "beginner example." 
+
+ The README (you're reading it) explains what I actually learned, not what I was supposed to learn.
+
+Maybe that's useful to someone.
+
+---
+
+Built by [Swithin Boldwin](https://github.com/S-Boldwin) · Third-year CS student · Learning full-stack development · [LinkedIn](https://linkedin.com/in/swithin-boldwin-53217a291)
+
+---
+
+**If this helped you understand something, star it. If you found a bug, open an issue. If you have advice, I'm listening.**
+```
+
